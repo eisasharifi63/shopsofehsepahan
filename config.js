@@ -6,7 +6,7 @@ window.MINIAPP_CONFIG = {
   // هر بنر می‌تواند اختیاری باشد: cat = با لمس بنر فقط آن دسته نشان داده شود، promo = با لمس بنر به بخش تخفیف‌دارها برود.
   // اگر این فهرست را ننویسید، فقط img/banner.jpg نشان داده می‌شود.
   banners: [
-    { img: "banner1.jpg" },
+    { img: "banner1.jpg", promo: true },
     { img: "Banner2.jpg", cat: "ویفر" },
     { img: "banner3.jpg", cat: "نوشیدنی" },
   ],
