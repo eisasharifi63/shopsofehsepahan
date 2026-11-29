@@ -97,7 +97,9 @@ h2.sec{font-size:1rem;margin:2px 0 10px;display:flex;align-items:center;gap:6px}
 .pm{margin:12px 0 14px;padding:12px 10px 4px;border-radius:20px;background:linear-gradient(135deg,#fff3d6,#ffe2b8);border:1px solid #f0cf94}html.dk .pm{background:linear-gradient(135deg,#2b2616,#3a2a14);border-color:#5a4720}
 .pm .sec{margin:0 4px 10px}.pm .row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 12px;-webkit-overflow-scrolling:touch}
 .pm .card{flex:0 0 158px;scroll-snap-align:start;padding:10px}.pm .ph,.pm .card img{height:96px}.pm .ph{font-size:2.4rem}
-.dsc.g{background:#b7791f}.dsc.n{background:#15803d}
+.dsc.g{background:#b7791f}
+.dsc.pf{right:auto;left:8px}
+.pfr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:4px;font-size:.64rem;color:var(--sub);margin-top:1px}.pfr>span:first-child{white-space:nowrap}.pfv{display:flex;align-items:baseline;gap:4px;white-space:nowrap;margin-inline-start:auto}.pfr .pr{margin:0;font-size:.9rem}.pfr small{font-size:.58rem;font-weight:400;color:var(--sub)}.pfr .old{margin:0}.pfc{color:var(--red);font-weight:700;font-size:.9rem}.dsc.n{background:#15803d}
 .pm.bs{background:linear-gradient(135deg,#eef4ff,#dbe7ff);border-color:#b9ccf3}.pm.nw{background:linear-gradient(135deg,#ecfdf3,#d3f5e0);border-color:#a7dfbd}
 html.dk .pm.bs{background:linear-gradient(135deg,#1b2233,#222c44);border-color:#34415f}html.dk .pm.nw{background:linear-gradient(135deg,#14261c,#1b3526);border-color:#2b5a3c}
 .warn{background:#fff4e5;color:#92400e;border:1px solid #f4cf9a;border-radius:12px;padding:10px 12px;font-size:.86rem;margin-bottom:10px}html.dk .warn{background:#3a2a14;color:#f5c27a;border-color:#5a4720}
@@ -165,6 +167,8 @@ function g2j(gy,gm,gd){const gdm=[0,31,59,90,120,151,181,212,243,273,304,334];co
 function jd(s){const m=String(s||'').match(/(\d+)-(\d+)-(\d+)/);if(!m)return'';const[y,mo,d]=g2j(+m[1],+m[2],+m[3]);return`${y}/${String(mo).padStart(2,'0')}/${String(d).padStart(2,'0')}`.replace(/\d/g,x=>'۰۱۲۳۴۵۶۷۸۹'[x])}
 let AREAS=[],ALAB=['منطقه','شهر'],P=[],CUR='تومان',CAT='',Q='',CART=LS.get('cart',{}),SEL={},busy=false,PORTAL=null,DRAFT={},TAB='orders';
 const byCode=c=>P.find(p=>p.code===c),unitOf=(p,u)=>p.units.find(x=>x.u===u);
+// «قیمت خرید هر عدد» = قیمت واحد انتخاب‌شده ÷ تعداد (با سبد همیشه یکی است) و «قیمت مصرف» از سرور (pf.c)؛ نشان درصد سود فقط وقتی pf.s=1 است. هیچ‌چیز گرد نمی‌شود: قیمت تا ۴ و درصد تا ۲ رقم اعشار
+const fq=n=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:4}),pfOf=(p,x)=>{const f=p.pf,c=f?+f.c:0,o=x&&+x.size>0?x.price/x.size:0;return c>o&&o>0?{c,o,s:!!f.s,pct:(c-o)/c*100}:null};
 const uLabel=x=>x.u==='pc'?'عدد':`${UL[x.u]} ${fa(x.size)} عددی`;
 const getTg=()=>(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData!==undefined&&Telegram.WebApp.platform!=='unknown'&&Telegram.WebApp)||(window.Eitaa&&Eitaa.WebApp)||(window.Bale&&Bale.WebApp)||null;
 function initTg(){const t=getTg();try{t&&(t.ready(),t.expand())}catch(e){}try{t&&t.setHeaderColor&&t.setHeaderColor('#0f5c43')}catch(e){}}
@@ -212,11 +216,11 @@ const FAU={pc:'عدد',pack:'بسته',ctn:'کارتن'};
 const ICO=[[/ویفر/,'🍫'],[/نوشیدنی|آبمیوه|شربت|دوغ|نوشابه/,'🧃'],[/کیک/,'🍰'],[/بیسکویت|کوکی/,'🍪'],[/شکلات/,'🍬'],[/چیپس|snack|اسنک/i,'🥨'],[/ماکارونی|پاستا/,'🍝'],[/لبنیات|شیر|پنیر/,'🧀']],ico=c=>(ICO.find(x=>x[0].test(c||''))||[0,'🛍️'])[1];
 function cats(){const cs=[...new Set(P.map(p=>p.category).filter(Boolean))];$('#cats').innerHTML=cs.length?['',...cs].map(c=>`<button class="${c===CAT?'on':''}" data-cat="${esc(c)}"><span>${c?ico(c):'✨'}</span>${c?esc(c):'همه'}</button>`).join(''):''}
 function card(p){
-  const sel=SEL[p.code]||(SEL[p.code]=(p.units.find(x=>x.max>0)||p.units[0]).u),x=unitOf(p,sel),q=CART[p.code+'|'+sel]||0,out=p.units.every(u=>u.max<1);
+  const sel=SEL[p.code]||(SEL[p.code]=(p.units.find(x=>x.max>0)||p.units[0]).u),x=unitOf(p,sel),q=CART[p.code+'|'+sel]||0,out=p.units.every(u=>u.max<1);const pf=pfOf(p,x);
   const opts=p.units.map(u=>`<option value="${u.u}" ${u.u===sel?'selected':''} ${u.max<1?'disabled':''}>${uLabel(u)}${u.max<1?' (ناموجود)':''}</option>`).join('');
   const act=out?'<div class="na">ناموجود</div>':q?`<div class="st"><button data-a="inc" ${q>=x.max?'disabled':''}>+</button><b>${fa(q)}</b><button class="m" data-a="dec">−</button></div>`:'<button class="add" data-a="inc">🛒 افزودن به سبد</button>';
-  return `<div class="card ${out?'out':''}" data-c="${esc(p.code)}">${p.promo>0&&x.old?`<span class="dsc">٪${fa(p.promo)} تخفیف</span>`:p.best?'<span class="dsc g">⭐ پرفروش</span>':p.new?'<span class="dsc n">🆕 جدید</span>':''}<div class="ph">${p.image?`<img loading="lazy" src="${esc(IMG)}${encodeURIComponent(p.image)}" alt="" onerror="this.outerHTML='${ico(p.category)}'">`:ico(p.category)}</div>
-  <div class="nm">${esc(p.name)}</div>${p.units.length>1?`<select>${opts}</select>`:`<div class="cd">${uLabel(x)}</div>`}<div class="pr">${x.old?`<s class="old">${fa(x.old)}</s>`:''}${fa(x.price)} ${esc(CUR)}</div>${x.cap?`<div class="lm">حداکثر سفارش: ${fa(x.cap)} ${FAU[x.u]||''}</div>`:''}${act}</div>`;
+  return `<div class="card ${out?'out':''}" data-c="${esc(p.code)}">${p.promo>0&&x.old?`<span class="dsc">٪${fa(p.promo)} تخفیف</span>`:p.best?'<span class="dsc g">⭐ پرفروش</span>':p.new?'<span class="dsc n">🆕 جدید</span>':''}${pf&&pf.s?`<span class="dsc pf">سود ٪${Number(pf.pct).toLocaleString('fa-IR',{maximumFractionDigits:2})}</span>`:''}<div class="ph">${p.image?`<img loading="lazy" src="${esc(IMG)}${encodeURIComponent(p.image)}" alt="" onerror="this.outerHTML='${ico(p.category)}'">`:ico(p.category)}</div>
+  <div class="nm">${esc(p.name)}</div>${p.units.length>1?`<select>${opts}</select>`:`<div class="cd">${uLabel(x)}</div>`}${pf?`<div class="pfr"><span>قیمت خرید هر عدد</span><span class="pfv">${x.old?`<s class="old">${fq(x.old/x.size)}</s>`:''}<b class="pr">${fq(pf.o)} <small>${esc(CUR)}</small></b></span></div><div class="pfr"><span>قیمت مصرف</span><span class="pfv pfc">${fq(pf.c)} <small>${esc(CUR)}</small></span></div>`:`<div class="pr">${x.old?`<s class="old">${fa(x.old)}</s>`:''}${fa(x.price)} ${esc(CUR)}</div>`}${x.cap?`<div class="lm">حداکثر سفارش: ${fa(x.cap)} ${FAU[x.u]||''}</div>`:''}${act}</div>`;
 }
 function paint(){const w=nrm(Q).split(/\s+/).filter(Boolean);const l=P.filter(p=>(!CAT||p.category===CAT)&&w.every(t=>nrm(p.name+' '+p.code).includes(t)));
   const av=p=>p.units.some(u=>u.max>0)?0:1,pr=p=>{const x=unitOf(p,SEL[p.code]||(p.units.find(u=>u.max>0)||p.units[0]).u);return x?x.price:0};
