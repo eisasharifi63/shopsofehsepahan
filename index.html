@@ -99,7 +99,7 @@ h2.sec{font-size:1rem;margin:2px 0 10px;display:flex;align-items:center;gap:6px}
 .pm .card{flex:0 0 158px;scroll-snap-align:start;padding:10px}.pm .ph,.pm .card img{height:96px}.pm .ph{font-size:2.4rem}
 .dsc.g{background:#b7791f}
 .dsc.pf{right:auto;left:8px}
-.pfr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:4px;font-size:.64rem;color:var(--sub);margin-top:1px}.pfr>span:first-child{white-space:nowrap}.pfv{display:flex;align-items:baseline;gap:4px;white-space:nowrap;margin-inline-start:auto}.pfr .pr{margin:0;font-size:.9rem}.pfr small{font-size:.58rem;font-weight:400;color:var(--sub)}.pfr .old{margin:0}.pfc{color:var(--red);font-weight:700;font-size:.9rem}.dsc.n{background:#15803d}
+.pfr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:4px;font-size:.64rem;color:var(--sub);margin-top:1px}.pfr>span:first-child{white-space:nowrap}.pfv{display:flex;align-items:baseline;gap:4px;white-space:nowrap;margin-inline-start:auto}.pfr .pr{margin:0;font-size:.9rem}.pfr .pr small{font-size:.58rem;font-weight:400;color:var(--sub)}.pfr .old{margin:0}.pfc{color:var(--red);font-weight:700;font-size:.9rem}.dsc.n{background:#15803d}
 .pm.bs{background:linear-gradient(135deg,#eef4ff,#dbe7ff);border-color:#b9ccf3}.pm.nw{background:linear-gradient(135deg,#ecfdf3,#d3f5e0);border-color:#a7dfbd}
 html.dk .pm.bs{background:linear-gradient(135deg,#1b2233,#222c44);border-color:#34415f}html.dk .pm.nw{background:linear-gradient(135deg,#14261c,#1b3526);border-color:#2b5a3c}
 .warn{background:#fff4e5;color:#92400e;border:1px solid #f4cf9a;border-radius:12px;padding:10px 12px;font-size:.86rem;margin-bottom:10px}html.dk .warn{background:#3a2a14;color:#f5c27a;border-color:#5a4720}
@@ -182,9 +182,12 @@ const refTxt=x=>/^\d+$/.test(String(x))?fd(x):esc(x);
 
 /* ───────── فروشگاه ───────── */
 const LIM=CFG.limits||{};let MINO=0,GUILDS=[],CDAYS=[];
-const MODE=(new URLSearchParams(location.search).get('m')||CFG.defaultMode||'super'),HOME=MODE==='home';
+// حالت/کانال/ویزیتور از یکی از دو راه می‌آید: لینک معمولی (?m=home&ch=1&v=2) یا start_param پیام‌رسان (لینک مستقیم ایتا/بله: ...?startapp=home_1_2 ← حالت_کانال_ویزیتور).
+// ایتا/بله ?m= را به مینی‌اپ نمی‌رسانند و فقط مقدار startapp را به‌صورت tgWebAppStartParam می‌دهند. آخرین حالت در گوشی هم نگه داشته می‌شود تا ورود بعدی بدون لینک (مثلاً از منوی ربات) خانوار/مغازه بودن را از دست ندهد.
+const QP=new URLSearchParams(location.search),HP=new URLSearchParams((location.hash||'').replace(/^#/,'')),SP=(()=>{let r='';try{r=decodeURIComponent(QP.get('tgWebAppStartParam')||HP.get('tgWebAppStartParam')||'')}catch(e){}const a=r.slice(0,40).split('_'),m=(a[0]==='home'||a[0]==='super')?a[0]:'';return m?{m,ch:(a[1]||'').replace(/\D/g,'').slice(0,6),v:(a[2]||'').replace(/\D/g,'').slice(0,6)}:{}})();
+const MODE=(QP.get('m')||SP.m||LS.get('src',{}).m||CFG.defaultMode||'super'),HOME=MODE==='home';
 // کانال و ویزیتوری که لینک از آن‌ها آمده (?ch=… و ?v=…)؛ یک بار ذخیره می‌شود تا اگر مشتری بعداً بدون پارامتر باز کرد هم از دست نرود
-const SRC=(()=>{const q=new URLSearchParams(location.search),c=(q.get('ch')||'').replace(/\D/g,'').slice(0,6),v=(q.get('v')||'').replace(/\D/g,'').slice(0,6),s=LS.get('src',{});if((c&&c!==s.ch)||(v&&v!==s.v)){s.ch=c||s.ch||'';s.v=v||s.v||'';LS.set('src',s)}return LS.get('src',{})})(),CHN=SRC.ch||'',VISN=SRC.v||'';
+const SRC=(()=>{const c=(QP.get('ch')||SP.ch||'').replace(/\D/g,'').slice(0,6),v=(QP.get('v')||SP.v||'').replace(/\D/g,'').slice(0,6),m0=QP.get('m')||SP.m||'',m=(m0==='home'||m0==='super')?m0:'',s=LS.get('src',{});if((c&&c!==s.ch)||(v&&v!==s.v)||(m&&m!==s.m)){s.ch=c||s.ch||'';s.v=v||s.v||'';s.m=m||s.m||'';LS.set('src',s)}return LS.get('src',{})})(),CHN=SRC.ch||'',VISN=SRC.v||'';
 const srcTag=()=>'[['+['m='+MODE,CHN?'ch='+CHN:'',VISN?'v='+VISN:''].filter(Boolean).join(';')+']] ';
 let SORT=LS.get('srt','');
 function apply(d){
@@ -220,7 +223,7 @@ function card(p){
   const opts=p.units.map(u=>`<option value="${u.u}" ${u.u===sel?'selected':''} ${u.max<1?'disabled':''}>${uLabel(u)}${u.max<1?' (ناموجود)':''}</option>`).join('');
   const act=out?'<div class="na">ناموجود</div>':q?`<div class="st"><button data-a="inc" ${q>=x.max?'disabled':''}>+</button><b>${fa(q)}</b><button class="m" data-a="dec">−</button></div>`:'<button class="add" data-a="inc">🛒 افزودن به سبد</button>';
   return `<div class="card ${out?'out':''}" data-c="${esc(p.code)}">${p.promo>0&&x.old?`<span class="dsc">٪${fa(p.promo)} تخفیف</span>`:p.best?'<span class="dsc g">⭐ پرفروش</span>':p.new?'<span class="dsc n">🆕 جدید</span>':''}${pf&&pf.s?`<span class="dsc pf">سود ٪${Number(pf.pct).toLocaleString('fa-IR',{maximumFractionDigits:2})}</span>`:''}<div class="ph">${p.image?`<img loading="lazy" src="${esc(IMG)}${encodeURIComponent(p.image)}" alt="" onerror="this.outerHTML='${ico(p.category)}'">`:ico(p.category)}</div>
-  <div class="nm">${esc(p.name)}</div>${p.units.length>1?`<select>${opts}</select>`:`<div class="cd">${uLabel(x)}</div>`}${pf?`<div class="pfr"><span>قیمت خرید هر عدد</span><span class="pfv">${x.old?`<s class="old">${fq(x.old/x.size)}</s>`:''}<b class="pr">${fq(pf.o)} <small>${esc(CUR)}</small></b></span></div><div class="pfr"><span>قیمت مصرف</span><span class="pfv pfc">${fq(pf.c)} <small>${esc(CUR)}</small></span></div>`:`<div class="pr">${x.old?`<s class="old">${fa(x.old)}</s>`:''}${fa(x.price)} ${esc(CUR)}</div>`}${x.cap?`<div class="lm">حداکثر سفارش: ${fa(x.cap)} ${FAU[x.u]||''}</div>`:''}${act}</div>`;
+  <div class="nm">${esc(p.name)}</div>${p.units.length>1?`<select>${opts}</select>`:`<div class="cd">${uLabel(x)}</div>`}${pf?`<div class="pfr"><span>قیمت خرید هر عدد</span><span class="pfv">${x.old?`<s class="old">${fq(x.old/x.size)}</s>`:''}<b class="pr">${fq(pf.o)} <small>${esc(CUR)}</small></b></span></div><div class="pfr"><span>قیمت مصرف</span><span class="pfv pfc">${fq(pf.c)}</span></div>`:`<div class="pr">${x.old?`<s class="old">${fa(x.old)}</s>`:''}${fa(x.price)} ${esc(CUR)}</div>`}${x.cap?`<div class="lm">حداکثر سفارش: ${fa(x.cap)} ${FAU[x.u]||''}</div>`:''}${act}</div>`;
 }
 function paint(){const w=nrm(Q).split(/\s+/).filter(Boolean);const l=P.filter(p=>(!CAT||p.category===CAT)&&w.every(t=>nrm(p.name+' '+p.code).includes(t)));
   const av=p=>p.units.some(u=>u.max>0)?0:1,pr=p=>{const x=unitOf(p,SEL[p.code]||(p.units.find(u=>u.max>0)||p.units[0]).u);return x?x.price:0};
