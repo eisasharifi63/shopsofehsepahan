@@ -16,8 +16,8 @@ window.MINIAPP_CONFIG = {
   support: {
     phone: "03133758699",        // مثلاً 09123456789
     telegram: "",     // نام کاربری بدون @
-    eitaa: "M_panahi1",        // نام کاربری بدون @
-    hours: "شنبه تا پنجشنبه، ۹ تا ۱۸"
+    eitaa: "@raha_sh141",        // نام کاربری بدون @
+    hours: "شنبه تا پنجشنبه، 8 تا 15"
   },
   limits: {}
 };
