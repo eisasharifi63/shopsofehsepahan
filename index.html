@@ -29,6 +29,8 @@ main{max-width:640px;margin:0 auto;padding:12px}
 select{width:100%;padding:7px;border:1px solid var(--bd);border-radius:8px;font-size:.82rem;background:#f8fafc}
 .pr{font-weight:700;color:var(--p);font-size:.92rem}
 .st{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto}
+#tst{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#14202b;color:#fff;padding:10px 16px;border-radius:12px;font-size:.85rem;z-index:99;opacity:0;pointer-events:none;transition:opacity .2s;max-width:88%;text-align:center}#tst.on{opacity:1}
+.qn{cursor:text;min-width:34px;text-align:center;border-bottom:1.5px dashed var(--sub)}.qi{width:62px;min-width:0;text-align:center;font:inherit;font-weight:800;border:2px solid var(--g,#0f6b4f);border-radius:10px;background:var(--card);color:var(--tx);padding:4px 2px}
 .st button{width:38px;height:38px;border:none;border-radius:10px;font-size:1.3rem;font-weight:700;background:var(--p);color:#fff}
 .st button.m{background:#e2e8f0;color:var(--tx)}.st button:disabled{opacity:.35}
 .st b{min-width:30px;text-align:center}
@@ -82,6 +84,7 @@ header h1{margin:0;font-size:1.1rem}header small{display:block;text-align:center
 #hero img{width:100%;height:100%;object-fit:cover;display:block}
 #hero.nob{display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.5rem;font-weight:800}
 .sb{position:relative;margin-bottom:12px}
+#stk{position:sticky;top:var(--hh,56px);z-index:9;background:var(--bg);margin:0 -12px 6px;padding:8px 12px 0;box-shadow:0 6px 8px -8px rgba(0,0,0,.35)}#stk .sb{margin-bottom:8px}#stk #cats{padding:0 0 10px}
 #q{padding:13px 44px 13px 14px;border-radius:99px;background:var(--card);border:1px solid var(--bd);color:var(--tx);font-size:.92rem}
 .sb:after{content:"🔍";position:absolute;right:15px;top:50%;transform:translateY(-50%);font-size:.95rem;opacity:.6}
 #cats{padding:2px 0 12px;gap:8px}
@@ -152,7 +155,7 @@ html.dk nav button.on{color:var(--pd)}
 <body>
 <header><button id="bcart" class="hc" aria-label="سبد خرید">🛒<i id="hcn"></i></button><div><h1 id="shop">ثبت سفارش</h1><small>مینی‌اپ سفارش</small></div><span style="width:44px"></span></header>
 <div id="hero"></div>
-<main><div id="note"></div><div id="rep"></div><div id="promo"></div><div class="sb"><input id="q" type="search" placeholder="جستجوی محصول…" autocomplete="off"></div><div id="cats"></div><div class="srt"><label for="srt">مرتب‌سازی</label><select id="srt"><option value="">پیش‌فرض</option><option value="new">جدیدترین</option><option value="lo">ارزان‌ترین</option><option value="hi">گران‌ترین</option><option value="best">پرفروش‌ترین</option><option value="off">بیشترین تخفیف</option></select></div><h2 class="sec">🛒 محصولات ما</h2><div id="list"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></main>
+<main><div id="note"></div><div id="rep"></div><div id="promo"></div><div id="stk"><div class="sb"><input id="q" type="search" placeholder="جستجوی محصول…" autocomplete="off"></div><div id="cats"></div></div><div class="srt"><label for="srt">مرتب‌سازی</label><select id="srt"><option value="">پیش‌فرض</option><option value="new">جدیدترین</option><option value="lo">ارزان‌ترین</option><option value="hi">گران‌ترین</option><option value="best">پرفروش‌ترین</option><option value="off">بیشترین تخفیف</option></select></div><h2 class="sec">🛒 محصولات ما</h2><div id="list"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></main>
 <div id="bar"><div class="bc">🛒<span class="bdg" id="cn">۰</span></div><div class="bt"><small id="bn">سبد خرید شما</small><div><small>جمع کل: </small><b id="tt">۰</b></div></div><button class="btn" id="go">ثبت سفارش ‹</button></div>
 <nav><button id="nacc"><span>👤</span><b id="nal">حساب من</b></button><button id="btrk"><span>🧾</span>سفارش‌ها<i class="dot"></i></button><button id="nh" class="hm on" aria-label="خانه"><span>🏠</span></button><button id="nct"><span>▦</span>دسته‌بندی</button><button id="nsp"><span>🎧</span>پشتیبانی</button></nav>
 <div id="ov"><div id="sh"></div></div>
@@ -221,8 +224,8 @@ function cats(){const cs=[...new Set(P.map(p=>p.category).filter(Boolean))];$('#
 function card(p){
   const sel=SEL[p.code]||(SEL[p.code]=(p.units.find(x=>x.max>0)||p.units[0]).u),x=unitOf(p,sel),q=CART[p.code+'|'+sel]||0,out=p.units.every(u=>u.max<1);const pf=pfOf(p,x);
   const opts=p.units.map(u=>`<option value="${u.u}" ${u.u===sel?'selected':''} ${u.max<1?'disabled':''}>${uLabel(u)}${u.max<1?' (ناموجود)':''}</option>`).join('');
-  const act=out?'<div class="na">ناموجود</div>':q?`<div class="st"><button data-a="inc" ${q>=x.max?'disabled':''}>+</button><b>${fa(q)}</b><button class="m" data-a="dec">−</button></div>`:'<button class="add" data-a="inc">🛒 افزودن به سبد</button>';
-  return `<div class="card ${out?'out':''}" data-c="${esc(p.code)}">${p.promo>0&&x.old?`<span class="dsc">٪${fa(p.promo)} تخفیف</span>`:p.best?'<span class="dsc g">⭐ پرفروش</span>':p.new?'<span class="dsc n">🆕 جدید</span>':''}${pf&&pf.s?`<span class="dsc pf">سود ٪${Number(pf.pct).toLocaleString('fa-IR',{maximumFractionDigits:2})}</span>`:''}<div class="ph">${p.image?`<img loading="lazy" src="${esc(IMG)}${encodeURIComponent(p.image)}" alt="" onerror="this.outerHTML='${ico(p.category)}'">`:ico(p.category)}</div>
+  const act=out?'<div class="na">ناموجود</div>':q?`<div class="st"><button data-a="inc" ${q>=x.max?'disabled':''}>+</button><b class="qn">${fa(q)}</b><button class="m" data-a="dec">−</button></div>`:'<button class="add" data-a="inc">🛒 افزودن به سبد</button>';
+  return `<div class="card ${out?'out':''}" data-c="${esc(p.code)}">${p.promo>0&&x.old?`<span class="dsc">${p.pa?'تخفیف '+fq(x.old-x.price)+' '+esc(CUR):'٪'+fa(p.promo)+' تخفیف'}</span>`:p.best?'<span class="dsc g">⭐ پرفروش</span>':p.new?'<span class="dsc n">🆕 جدید</span>':''}${pf&&pf.s?`<span class="dsc pf">سود ٪${Number(pf.pct).toLocaleString('fa-IR',{maximumFractionDigits:2})}</span>`:''}<div class="ph">${p.image?`<img loading="lazy" src="${esc(IMG)}${encodeURIComponent(p.image)}" alt="" onerror="this.outerHTML='${ico(p.category)}'">`:ico(p.category)}</div>
   <div class="nm">${esc(p.name)}</div>${p.units.length>1?`<select>${opts}</select>`:`<div class="cd">${uLabel(x)}</div>`}${pf?`<div class="pfr"><span>قیمت خرید هر عدد</span><span class="pfv">${x.old?`<s class="old">${fq(x.old/x.size)}</s>`:''}<b class="pr">${fq(pf.o)} <small>${esc(CUR)}</small></b></span></div><div class="pfr"><span>قیمت مصرف</span><span class="pfv pfc">${fq(pf.c)} <small>${esc(CUR)}</small></span></div>`:`<div class="pr">${x.old?`<s class="old">${fa(x.old)}</s>`:''}${fa(x.price)} ${esc(CUR)}</div>`}${x.cap?`<div class="lm">حداکثر سفارش: ${fa(x.cap)} ${FAU[x.u]||''}</div>`:''}${act}</div>`;
 }
 function paint(){const w=nrm(Q).split(/\s+/).filter(Boolean);const l=P.filter(p=>(!CAT||p.category===CAT)&&w.every(t=>nrm(p.name+' '+p.code).includes(t)));
@@ -243,6 +246,14 @@ function lines(){return Object.keys(CART).map(k=>{const[c,u]=k.split('|'),p=byCo
 const total=()=>lines().reduce((s,l)=>s+l.q*l.x.price,0);
 function bar(){const n=lines().length;$('#cn').textContent=fa(n);$('#hcn').textContent=n?fa(n):'';$('#tt').textContent=fa(total())+' '+CUR;$('#bar').classList.toggle('show',n>0);$('#bn').textContent=n?(MINO&&total()<MINO?'تا حداقل سفارش: '+fa(MINO-total())+' '+CUR:'سبد شما: '+fa(n)+' قلم کالا'):''}
 $('#q').addEventListener('input',e=>{Q=e.target.value;paint()});
+const hh=()=>document.documentElement.style.setProperty('--hh',((document.querySelector('header')||{}).offsetHeight||56)+'px');hh();addEventListener('resize',hh);
+function tst(m){let t=document.getElementById('tst');if(!t){t=document.createElement('div');t.id='tst';document.body.appendChild(t)}t.textContent=m;t.className='on';clearTimeout(t._h);t._h=setTimeout(()=>t.className='',2600)}
+document.addEventListener('click',e=>{const b=e.target.closest('.st b.qn');if(!b)return;
+  const ln=b.closest('.ln'),cd=b.closest('.card'),c=ln?ln.dataset.k.split('|')[0]:(cd&&cd.dataset.c);if(!c)return;const k=ln?ln.dataset.k:c+'|'+SEL[c];
+  const i=document.createElement('input');i.className='qi';i.type='text';i.inputMode='numeric';i.value=CART[k]||'';i.setAttribute('aria-label','تعداد');b.replaceWith(i);i.focus();i.select();let done=0;
+  const fin=()=>{if(done)return;done=1;const raw=i.value.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,''),n=raw===''?(CART[k]||0):parseInt(raw,10),x=unitOf(byCode(c),k.split('|')[1]);
+    if(x&&n>x.max)tst('حداکثر '+fa(x.max)+' '+uLabel(x)+' می‌شود سفارش داد');setQ(k,n);repaint(c);if(ln)showCart()};
+  i.addEventListener('blur',fin);i.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();i.blur()}})},true);
 $('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;CAT=b.dataset.cat;cats();paint()});
 $('main').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const c=b.closest('.card').dataset.c,k=c+'|'+SEL[c];setQ(k,(CART[k]||0)+(b.dataset.a==='inc'?1:-1));repaint(c)});
 $('main').addEventListener('change',e=>{if(e.target.tagName!=='SELECT'||e.target.id==='srt')return;const c=e.target.closest('.card').dataset.c;SEL[c]=e.target.value;repaint(c)});
@@ -268,7 +279,7 @@ function showCart(){
   const ls=lines();
   if(!ls.length)return SH('<h3>سبد خرید</h3><div class="em">سبد خالی است</div><button class="btn g w" data-close>بستن</button>');
   SH(`<h3>سبد خرید</h3>${ls.map(l=>`<div class="ln" data-k="${esc(l.k)}"><div class="i"><div>${esc(l.p.name)}</div><div>${uLabel(l.x)} · ${fa(l.x.price)} ${esc(CUR)} · جمع ${fa(l.q*l.x.price)}</div></div>
-   <div class="st"><button data-a="inc" ${l.q>=l.x.max?'disabled':''}>+</button><b>${fa(l.q)}</b><button class="m" data-a="dec">−</button></div></div>`).join('')}
+   <div class="st"><button data-a="inc" ${l.q>=l.x.max?'disabled':''}>+</button><b class="qn">${fa(l.q)}</b><button class="m" data-a="dec">−</button></div></div>`).join('')}
   <div class="tot"><span>جمع کل</span><span>${fa(total())} ${esc(CUR)}</span></div>
   ${MINO&&total()<MINO?`<div class="warn">حداقل مبلغ سفارش ${fa(MINO)} ${esc(CUR)} است؛ ${fa(MINO-total())} ${esc(CUR)} دیگر به سبد اضافه کنید.</div><button class="btn w" disabled>مرحله بعد: مشخصات و مرور فاکتور</button>`:'<button class="btn w" data-act="review">مرحله بعد: مشخصات و مرور فاکتور</button>'}<button class="btn g w" style="margin-top:8px" data-close>ادامه‌ی خرید</button>`);
 }
@@ -310,15 +321,19 @@ async function submit(){
   if(DRAFT.pay&&DRAFT.pay!=='cash'&&!CDAYS.includes(+DRAFT.pay.slice(3)))DRAFT.pay='cash';
   const ad=DRAFT.ad.trim();if(ad.length<8)return err.textContent='آدرس را کامل‌تر بنویسید';
   let key=LS.get('okey',null);if(!key){key=(self.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2);LS.set('okey',key)}
+  let pk='';      // ورود خودکار: گوشی خودش یک رمز ۱۰ رقمی می‌سازد و همراه سفارش می‌فرستد؛ فقط اگر مشتری تازه باشد از آن استفاده می‌شود
+  if(!PORTAL&&!LS.get('login',null)){pk=String(LS.get('pk',null)||'');if(!/^\d{10}$/.test(pk)){const r=new Uint32Array(3);if(self.crypto&&crypto.getRandomValues)crypto.getRandomValues(r);else for(let i=0;i<3;i++)r[i]=Math.floor(Math.random()*4294967296);pk=Array.from(r).map(x=>String(x%10000).padStart(4,'0')).join('').slice(0,10);LS.set('pk',pk)}}
   const items=lines().map(l=>({code:l.p.code,unit:l.x.u,qty:l.q})),snap=cartAsInvoice();
   busy=true;const btn=$('#sub');btn.disabled=true;btn.textContent='در حال ثبت…';
-  const d=await post({action:'order',key,customer:{name,phone:ph,address:ad,region:rgn,city:cty,guild:DRAFT.gd||''},mode:MODE,ch:CHN,v:VISN,pay:DRAFT.pay||'cash',note:srcTag()+DRAFT.nt.trim(),items});
+  const d=await post({action:'order',key,customer:{name,phone:ph,address:ad,region:rgn,city:cty,guild:DRAFT.gd||''},mode:MODE,ch:CHN,v:VISN,pay:DRAFT.pay||'cash',note:srcTag()+DRAFT.nt.trim(),items,...(pk?{pk}:{})});
   if(d.ok){
     LS.set('me',{name,phone:ph,address:ad,region:rgn,city:cty,guild:DRAFT.gd||'',pay:DRAFT.pay||'cash'});LS.set('okey',null);LS.set('lastorder',lines().map(l=>({k:l.k,q:l.q})));LS.set('last',{ref:String(d.order_id),phone:ph});remember(String(d.order_id),ph,'');CART={};LS.set('cart',CART);DRAFT={};bar();busy=false;
     const inv={ref:API?String(d.order_id):'',id:API?'':d.order_id,date:d.date||'',stage:0,items:d.items||snap.items,final:d.total,total:d.total};
     SH(`<div class="ok"><h3>✅ سفارش شما ثبت شد</h3><p class="cd">${API?'کد پیگیری':'شماره فاکتور'}: <b style="color:var(--tx)">${refTxt(d.order_id)}</b></p></div>${stepper(inv)}${invoice(inv)}
     <p class="cd" style="margin-bottom:10px">فروشنده سفارش را بررسی و تأیید می‌کند. با «پیگیری سفارش» می‌توانید هر زمان مرحله‌ی آن را ببینید.</p>
+    ${pk?'<p class="cd" id="acthint" style="margin-bottom:10px">اگر این اولین سفارش شماست، چند دقیقه‌ی دیگر حساب شما در «حساب من» فعال می‌شود و برای دیدن فاکتورها به هیچ کدی نیاز ندارید.</p>':''}
     <button class="btn w" data-act="trackLast">پیگیری این سفارش</button><button class="btn g w" style="margin-top:8px" data-close>بستن</button>`);
+    if(pk){if(d.ac&&d.cc)login(d.cc+'-'+pk,true).then(ok=>{const h=$('#acthint');if(ok&&h)h.textContent='✅ حساب شما ساخته شد؛ از «حساب من» فاکتورها و گردش حساب‌تان را ببینید.'});else if(API){LS.set('auto',{ref:String(d.order_id),phone:ph,pk,at:Date.now(),n:0});scheduleAuto()}}
     load();return}
   err.textContent=d.error||'ثبت سفارش انجام نشد';if(/تازه کنید|کافی نیست/.test(d.error||''))load();
   busy=false;if($('#sub')){$('#sub').disabled=false;$('#sub').textContent='ثبت نهایی فاکتور'}
@@ -334,6 +349,18 @@ async function login(code,silent){
   if(!silent){const e=$('#lerr');if(e)e.textContent=d.error||'ورود انجام نشد'}
   return false;
 }
+/* ورود خودکار بعد از اولین سفارش: رمز را همین گوشی ساخته؛ کد مشتری را از پیگیری سفارش می‌گیریم (نیاز به ref و موبایل دارد) و با هم وارد می‌شویم */
+let AUTOT=0;
+function scheduleAuto(){clearTimeout(AUTOT);if(LS.get('auto',null))AUTOT=setTimeout(()=>autoLogin(),45000)}
+async function autoLogin(){
+  const a=LS.get('auto',null);if(!a||PORTAL)return false;
+  if(Date.now()-a.at>2*864e5){LS.set('auto',null);return false}
+  const t=await post({action:'track',ref:a.ref,phone:a.phone});
+  if(!t.ok||!t.order||!t.order.cc){scheduleAuto();return false}     // هنوز فروشگاه سفارش را ثبت نکرده
+  if(!t.order.ac){LS.set('auto',null);return false}                 // مشتری قبلی بوده؛ ورود خودکار ندارد
+  if(await login(t.order.cc+'-'+a.pk,true)){LS.set('auto',null);LS.set('pk',null);const h=$('#acthint');if(h)h.textContent='✅ حساب شما ساخته شد؛ از «حساب من» فاکتورها و گردش حساب‌تان را ببینید.';return true}
+  a.n=(a.n||0)+1;if(a.n>=2)LS.set('auto',null);else{LS.set('auto',a);scheduleAuto()}
+  return false}
 function showLogin(){
   const last=LS.get('last',null);
   SH(`<h3>ورود به حساب من</h3><p class="cd" style="margin-bottom:10px">با کد ورودی که فروشنده برایتان فرستاده، فاکتورهای قبلی، مرحله‌ی سفارش‌ها و گردش حساب خود را ببینید.</p>
@@ -346,7 +373,7 @@ function showLogin(){
 }
 const showTrack=showLogin;
 async function openAccount(){TAB='home';
-  if(!PORTAL){const c=LS.get('login',null);if(c){SH('<div class="em">در حال بارگذاری…</div>');if(await login(c,true))return showAccount()}return showLogin()}
+  if(!PORTAL){const c=LS.get('login',null);if(c){SH('<div class="em">در حال بارگذاری…</div>');if(await login(c,true))return showAccount()}else if(LS.get('auto',null)){SH('<div class="em">در حال بررسی حساب شما…</div>');if(await autoLogin())return showAccount()}return showLogin()}
   showAccount();login(LS.get('login'),true).then(ok=>ok&&$('#ov').classList.contains('on')&&$('#acct')&&showAccount());   // تازه‌سازی بی‌صدا
 }
 function balTxt(b){return b>0?`<span class="tag r">بدهکار</span>`:b<0?`<span class="tag g">بستانکار</span>`:`<span class="tag">تسویه</span>`}
@@ -359,7 +386,7 @@ const chq=d.cheques.length?`<h3 style="margin-top:14px">چک‌های در جر�
 const nx=d.cheques.length?[...d.cheques].sort((a,b)=>String(a.due).localeCompare(String(b.due)))[0]:null;
 const card=`<div class="ac"><small>${esc(d.name)} · کد مشتری ${fd(d.code)}</small><b>${fa(Math.abs(d.balance))} ${esc(CUR)}</b><small>${d.balance>0?'بدهکار':d.balance<0?'بستانکار':'تسویه'}${nx?` · چک در جریان: ${fa(d.cheques.length)} فقره، سررسید بعدی ${jd(nx.due)}`:''}</small></div>`;
 let body;
-if(TAB==='home'){const lo=LS.get('lastorder',null);body=`<div class="menu"><button data-tab="orders"><i>🧾</i><span>سفارش‌های من<small>پیگیری سفارش‌ها</small></span></button><button data-tab="acc"><i>📒</i><span>صورت‌حساب و چک‌ها<small>گردش حساب</small></span></button>${lo&&lo.length?'<button data-act="repeat"><i>🔁</i><span>تکرار سفارش قبلی<small>اقلام آخرین سفارش به سبد برمی‌گردد</small></span></button>':''}<button data-act="support"><i>🎧</i><span>پشتیبانی<small>تماس با فروشنده</small></span></button><button data-act="settings"><i>⚙️</i><span>تنظیمات<small>حالت شب، پاک کردن مشخصات</small></span></button></div>`}
+if(TAB==='home'){const lo=LS.get('lastorder',null);body=`<div class="menu"><button data-tab="orders"><i>🧾</i><span>سفارش‌های من<small>پیگیری سفارش‌ها</small></span></button><button data-tab="acc"><i>📒</i><span>صورت‌حساب و چک‌ها<small>گردش حساب</small></span></button>${lo&&lo.length?'<button data-act="repeat"><i>🔁</i><span>تکرار سفارش قبلی<small>اقلام آخرین سفارش به سبد برمی‌گردد</small></span></button>':''}<button data-act="myCode"><i>🔑</i><span>کد ورود من<small>برای ورود با گوشی دیگر</small></span></button><button data-act="support"><i>🎧</i><span>پشتیبانی<small>تماس با فروشنده</small></span></button><button data-act="settings"><i>⚙️</i><span>تنظیمات<small>حالت شب، پاک کردن مشخصات</small></span></button></div>`}
 else body=`<button class="btn g w" data-tab="home" style="margin-bottom:10px">‹ بازگشت به حساب من</button>`+(TAB==='orders'?orders:`${led}${chq}`);
 SH(`<div id="acct"></div>${card}${body}<button class="btn g w" style="margin-top:14px" data-close>بستن</button><button class="btn g w" style="margin-top:8px;background:#fff;border:1px solid var(--bd);color:var(--red)" data-act="logout">خروج از حساب</button>`);
 }
@@ -386,6 +413,8 @@ $('#ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.closest('[
     case'review':return showReview();case'cart':keepDraft();return showCart();case'submit':return submit();
     case'account':return showAccount();case'login':return showLogin();
     case'logout':LS.set('login',null);PORTAL=null;setAcc();return closeSh();
+    case'myCode':{const c=LS.get('login',null);if(!c)return showLogin();SH(`<h3>کد ورود من</h3><p class="cd" style="margin-bottom:10px">اگر گوشی را عوض کردید یا می‌خواهید با گوشی دیگری وارد شوید، این کد را در «ورود به حساب من» بنویسید. آن را به کسی ندهید؛ هر کس این کد را داشته باشد فاکتورها و حساب شما را می‌بیند.</p><div class="ac" style="text-align:center"><b style="direction:ltr;letter-spacing:1px;font-size:1.3rem">${esc(c)}</b></div><button class="btn w" data-act="copyCode" style="margin-top:10px">کپی کد</button><button class="btn g w" style="margin-top:8px" data-tab="home">‹ بازگشت</button>`);return}
+    case'copyCode':{const c=LS.get('login',null);if(!c)return;(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>{a.textContent='کپی شد ✓'}).catch(()=>prompt('کد را کپی کنید:',c));return}
     case'doLogin':{const c=$('#lc').value.trim();if(!c)return $('#lerr').textContent='کد ورود را بنویسید';a.disabled=true;a.textContent='در حال ورود…';
       return login(c,false).then(ok=>{if(ok){TAB='orders';showAccount()}else{a.disabled=false;a.textContent='ورود'}})}
     case'doTrack':{const r=$('#tr').value.trim(),p=nrm($('#tp').value).replace(/\D/g,'');if(!r||!p)return $('#terr').textContent='کد پیگیری و شماره موبایل را بنویسید';return doTrack(r,p,'terr')}
@@ -400,7 +429,7 @@ function hero(){const h=$('#hero'),B=(CFG.banners&&CFG.banners.length)?CFG.banne
  h.innerHTML=`<div class="bsl" id="bsl">${B.map((b,i)=>`<div class="bs" data-bi="${i}"><img src="${esc(src(b))}" alt="" decoding="async" onload="dbg('banner loaded')" onerror="bErr(this)"></div>`).join('')}</div>${B.length>1?`<div class="bdots" id="bdots">${B.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}`;
  BI=0;clearInterval(BT);if(B.length>1)BT=setInterval(()=>bGo(BI+1),5000);
  let x0=null;h.ontouchstart=e=>{x0=e.touches[0].clientX};h.ontouchend=e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40)bGo(BI+(dx>0?1:-1))};
- h.onclick=e=>{const sl=e.target.closest('[data-bi]');if(!sl)return;const b=B[+sl.dataset.bi]||{};if(b.cat){CAT=b.cat;cats();paint();scrollTo({top:Math.max(0,$('#list').offsetTop-130),behavior:'smooth'})}else if(b.promo&&$('#promo').firstChild)$('#promo').scrollIntoView({behavior:'smooth'})}}
+ h.onclick=e=>{const sl=e.target.closest('[data-bi]');if(!sl)return;const b=B[+sl.dataset.bi]||{};if(b.cat){CAT=b.cat;cats();paint();scrollTo({top:Math.max(0,$('#list').offsetTop-200),behavior:'smooth'})}else if(b.promo&&$('#promo').firstChild)$('#promo').scrollIntoView({behavior:'smooth'})}}
 function bGo(i){const n=document.querySelectorAll('#bsl .bs').length;if(!n)return;BI=(i+n)%n;$('#bsl').style.transform=`translateX(${BI*100}%)`;document.querySelectorAll('#bdots i').forEach((d,k)=>d.classList.toggle('on',k===BI))}
 function bErr(img){const sl=img.closest('.bs');sl&&sl.remove();const h=$('#hero');if(!h.querySelector('.bs')){clearInterval(BT);h.classList.add('nob');h.innerHTML='<span id=hn>'+$('#shop').textContent+'</span>'}else{const n=h.querySelectorAll('.bs').length,d=$('#bdots');if(d)d.innerHTML=[...Array(n)].map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');bGo(0)}}
 function paintRep(){const lo=LS.get('lastorder',null),b=$('#rep');if(!b)return;if(!lo||!lo.length||CAT||Q){b.innerHTML='';return}
@@ -432,7 +461,7 @@ $('#nh').onclick=()=>{closeSh();navOn('nh');scrollTo({top:0,behavior:'smooth'})}
 $('#nsp').onclick=()=>{navOn('nsp');showSupport()};$('#nct').onclick=()=>{navOn('nct');showCats()};
 $('#btrk').addEventListener('click',()=>navOn('btrk'));
 new MutationObserver(()=>{if(!$('#ov').classList.contains('on'))navOn('nh')}).observe($('#ov'),{attributes:true,attributeFilter:['class']});
-$('#ov').addEventListener('click',e=>{const c2=e.target.closest('[data-c2]');if(c2){CAT=c2.dataset.c2;cats();paint();closeSh();scrollTo({top:Math.max(0,$('#list').offsetTop-130),behavior:'smooth'});return}const a=e.target.closest('[data-act]');if(!a)return;
+$('#ov').addEventListener('click',e=>{const c2=e.target.closest('[data-c2]');if(c2){CAT=c2.dataset.c2;cats();paint();closeSh();scrollTo({top:Math.max(0,$('#list').offsetTop-200),behavior:'smooth'});return}const a=e.target.closest('[data-act]');if(!a)return;
   if(a.dataset.act==='dark'){dark(!document.documentElement.classList.contains('dk'));return showSettings()}
   if(a.dataset.act==='forget'){LS.del('me');LS.del('okey');return showSettings()}
   if(a.dataset.act==='repeat')return doRepeat();if(a.dataset.act==='support')return showSupport();if(a.dataset.act==='settings')return showSettings();
@@ -460,7 +489,7 @@ $('#note').addEventListener('click',e=>{
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkStatus()});
 setAcc();load().then(()=>checkStatus(true));
-(async()=>{const c=LS.get('login',null);if(c)await login(c,true)})();
+(async()=>{const c=LS.get('login',null);if(c)await login(c,true);else autoLogin()})();
 </script>
 </body>
 </html>
