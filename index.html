@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ثبت سفارش</title>
 <script src="config.js" onerror="void 0"></script>
-<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<script>/* درخواست فهرست محصولات همین‌جا شروع می‌شود، نه بعد از خواندن و ساختن کل صفحه */
+window.__cat=(function(){try{var a=(window.MINIAPP_CONFIG||{}).api||'';if(/PASTE_YOUR/.test(a))return null;var p=fetch(a?a+'?action=products':'/api/miniapp/products').then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()});p.catch(function(){});return p}catch(e){return null}})();</script>
 <script>if(/tgWebApp/i.test(location.hash+location.search)&&!/eitaa/i.test(navigator.userAgent)){var _s=document.createElement('script');_s.src='https://telegram.org/js/telegram-web-app.js';_s.async=true;_s.onload=function(){try{initTg()}catch(e){}};document.head.appendChild(_s)}</script>
 <script src="https://developer.eitaa.com/eitaa-web-app.js" async onerror="void 0"></script>
 <script src="https://tapi.bale.ai/miniapp.js?3" async onerror="void 0"></script>
@@ -29,6 +32,7 @@ main{max-width:640px;margin:0 auto;padding:12px}
 select{width:100%;padding:7px;border:1px solid var(--bd);border-radius:8px;font-size:.82rem;background:#f8fafc}
 .pr{font-weight:700;color:var(--p);font-size:.92rem}
 .st{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto}
+.sk{min-height:250px;background:linear-gradient(90deg,var(--card) 25%,var(--bg) 50%,var(--card) 75%);background-size:200% 100%;animation:skm 1.2s linear infinite}@keyframes skm{to{background-position:-200% 0}}
 #tst{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#14202b;color:#fff;padding:10px 16px;border-radius:12px;font-size:.85rem;z-index:99;opacity:0;pointer-events:none;transition:opacity .2s;max-width:88%;text-align:center}#tst.on{opacity:1}
 .qn{cursor:text;min-width:34px;text-align:center;border-bottom:1.5px dashed var(--sub)}.qi{width:62px;min-width:0;text-align:center;font:inherit;font-weight:800;border:2px solid var(--g,#0f6b4f);border-radius:10px;background:var(--card);color:var(--tx);padding:4px 2px}
 .st button{width:38px;height:38px;border:none;border-radius:10px;font-size:1.3rem;font-weight:700;background:var(--p);color:#fff}
@@ -188,7 +192,9 @@ const LIM=CFG.limits||{};let MINO=0,GUILDS=[],CDAYS=[];
 // حالت/کانال/ویزیتور از یکی از دو راه می‌آید: لینک معمولی (?m=home&ch=1&v=2) یا start_param پیام‌رسان (لینک مستقیم ایتا/بله: ...?startapp=home_1_2 ← حالت_کانال_ویزیتور).
 // ایتا/بله ?m= را به مینی‌اپ نمی‌رسانند و فقط مقدار startapp را به‌صورت tgWebAppStartParam می‌دهند. آخرین حالت در گوشی هم نگه داشته می‌شود تا ورود بعدی بدون لینک (مثلاً از منوی ربات) خانوار/مغازه بودن را از دست ندهد.
 const QP=new URLSearchParams(location.search),HP=new URLSearchParams((location.hash||'').replace(/^#/,'')),SP=(()=>{let r='';try{r=decodeURIComponent(QP.get('tgWebAppStartParam')||HP.get('tgWebAppStartParam')||'')}catch(e){}const a=r.slice(0,40).split('_'),m=(a[0]==='home'||a[0]==='super')?a[0]:'';return m?{m,ch:(a[1]||'').replace(/\D/g,'').slice(0,6),v:(a[2]||'').replace(/\D/g,'').slice(0,6)}:{}})();
-const MODE=(QP.get('m')||SP.m||LS.get('src',{}).m||CFG.defaultMode||'super'),HOME=MODE==='home';
+const MODE=(LS.get('mforce','')||QP.get('m')||SP.m||LS.get('src',{}).m||CFG.defaultMode||'super'),HOME=MODE==='home';
+const MSRC=LS.get('mforce','')?'انتخاب دستی از پنل عیب‌یابی':QP.get('m')?'لینک (?m=)':SP.m?'startapp ایتا/بله':LS.get('src',{}).m?'ذخیره‌شده در همین گوشی (از بازدید قبلی)':CFG.defaultMode?'پیش‌فرض config.js':'پیش‌فرض (مغازه)';
+if(QP.get('reset')!==null){LS.set('src',{});const q2=new URLSearchParams(location.search);q2.delete('reset');location.replace(location.pathname+(q2.toString()?'?'+q2:'')+location.hash)}
 // کانال و ویزیتوری که لینک از آن‌ها آمده (?ch=… و ?v=…)؛ یک بار ذخیره می‌شود تا اگر مشتری بعداً بدون پارامتر باز کرد هم از دست نرود
 const SRC=(()=>{const c=(QP.get('ch')||SP.ch||'').replace(/\D/g,'').slice(0,6),v=(QP.get('v')||SP.v||'').replace(/\D/g,'').slice(0,6),m0=QP.get('m')||SP.m||'',m=(m0==='home'||m0==='super')?m0:'',s=LS.get('src',{});if((c&&c!==s.ch)||(v&&v!==s.v)||(m&&m!==s.m)){s.ch=c||s.ch||'';s.v=v||s.v||'';s.m=m||s.m||'';LS.set('src',s)}return LS.get('src',{})})(),CHN=SRC.ch||'',VISN=SRC.v||'';
 const srcTag=()=>'[['+['m='+MODE,CHN?'ch='+CHN:'',VISN?'v='+VISN:''].filter(Boolean).join(';')+']] ';
@@ -199,24 +205,41 @@ function apply(d){
   for(const k of Object.keys(CART)){const[c,u]=k.split('|'),p=byCode(c),x=p&&unitOf(p,u);if(!x||x.max<1)delete CART[k];else CART[k]=Math.min(CART[k],x.max)}
   LS.set('cart',CART);cats();paint();bar();
 }
-const DBG=/debug/.test(location.search);
-function dbg(m){if(!DBG)return;let b=$('#dbg');if(!b){b=document.createElement('pre');b.id='dbg';b.style.cssText='position:fixed;top:0;left:0;z-index:99;background:#000c;color:#0f0;font:11px/1.4 monospace;margin:0;padding:4px;direction:ltr;max-width:92vw;white-space:pre-wrap';document.body.appendChild(b)}b.textContent+=Math.round(performance.now())+'ms '+m+'\n'}
+const DBG=/debug/.test(location.search),DLOG=[];
+function dbg(m){DLOG.push(Math.round(performance.now())+'ms '+m);if(!DBG)return;let b=$('#dbg');if(!b){b=document.createElement('pre');b.id='dbg';b.style.cssText='position:fixed;top:0;left:0;z-index:99;background:#000c;color:#0f0;font:11px/1.4 monospace;margin:0;padding:4px;direction:ltr;max-width:92vw;white-space:pre-wrap';document.body.appendChild(b)}b.textContent+=Math.round(performance.now())+'ms '+m+'\n'}
 dbg('script start');addEventListener('load',()=>dbg('window load'));
-let heroDone=0;const heroOnce=()=>{if(!heroDone){heroDone=1;hero()}};setTimeout(heroOnce,12000);
+function techPanel(){let o=$('#tech');if(o)o.remove();o=document.createElement('div');o.id='tech';
+  const raw=(()=>{try{return decodeURIComponent(QP.get('tgWebAppStartParam')||HP.get('tgWebAppStartParam')||'')}catch(e){return ''}})(),F=LS.get('mforce','');
+  o.style.cssText='position:fixed;inset:0;z-index:200;background:#000a;display:flex;align-items:center;justify-content:center;padding:14px';
+  o.innerHTML=`<div style="background:var(--card,#fff);color:var(--tx,#111);border-radius:16px;padding:16px;max-width:420px;width:100%;max-height:88vh;overflow:auto;line-height:1.9;font-size:.9rem"><b style="font-size:1rem">🛠 عیب‌یابی مینی‌اپ</b>
+  <div>حالت فعلی: <b>${HOME?'خانوار (با «عدد»)':'مغازه (بدون «عدد»)'}</b></div><div>منبع حالت: ${MSRC}</div><div>کانال: ${CHN||'—'} · ویزیتور: ${VISN||'—'}</div><div>start_param رسیده از پیام‌رسان: <span dir="ltr">${raw?esc(raw):'— (چیزی نرسیده)'}</span></div>
+  <div style="margin:10px 0 4px"><b>انتخاب دستی حالت</b> ${F?'(فعال: '+(F==='home'?'خانوار':'مغازه')+')':''}</div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" data-m="super" style="flex:1">مغازه</button><button class="btn" data-m="home" style="flex:1">خانوار</button><button class="btn" data-m="" style="flex:1">خودکار</button></div>
+  <button class="btn" data-clr style="width:100%;margin-top:8px">پاک کردن حالت و فهرست ذخیره‌شده و باز کردن دوباره</button>
+  <pre style="direction:ltr;text-align:left;font:10.5px/1.4 monospace;background:#0001;border-radius:8px;padding:6px;white-space:pre-wrap;margin:10px 0 8px;max-height:20vh;overflow:auto">${esc(DLOG.join('\n'))}</pre><button class="btn" data-x style="width:100%">بستن</button></div>`;
+  o.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target===o)o.remove();return}
+    if(b.dataset.x!==undefined)return o.remove();
+    if(b.dataset.m!==undefined){LS.set('mforce',b.dataset.m);const s=LS.get('src',{});if(b.dataset.m)s.m=b.dataset.m;LS.set('src',s);location.reload()}
+    if(b.dataset.clr!==undefined){['mforce','src','cat'].forEach(k=>LS.del(k));location.reload()}});
+  document.body.appendChild(o)}
+{let tp=0,tt=0;const sh=$('#shop');if(sh)sh.addEventListener('click',()=>{const n=Date.now();tp=(n-tt<1500)?tp+1:1;tt=n;if(tp>=5){tp=0;techPanel()}})}
+let heroDone=0;const heroOnce=()=>{if(!heroDone){heroDone=1;hero()}};setTimeout(heroOnce,2500);
 async function load(){try{await load0()}finally{heroOnce()}}
 function fail(e){
   if(P.length)return;const m=String(e&&e.message||e||''),h=/Failed to fetch|NetworkError|Load failed/i.test(m)?'ارتباط با صندوق برقرار نشد (اینترنت، فیلترشکن یا آدرس اشتباه)':'';
   $('#list').innerHTML=`<div class="em" style="grid-column:1/-1">اتصال برقرار نشد.${h?'<br><small>'+h+'</small>':''}<br><small dir="ltr" style="display:block;margin:8px 0;opacity:.7">${esc(m)}</small><button class="btn" onclick="load()">تلاش دوباره</button></div>`}
 async function load0(){
-  dbg('catalog request');const c=LS.get('cat',null);if(c&&c.products&&!P.length){try{apply(c)}catch(e){}}
+  dbg('catalog request');dbg('حالت: '+(HOME?'خانوار (با عدد)':'مغازه (بدون عدد)')+' ← '+MSRC);const c=LS.get('cat',null);if(c&&c.products&&!P.length){try{apply(c);heroOnce()}catch(e){}}      // فهرست ذخیره‌شده هست ← بنر هم همان لحظه، نه بعد از پاسخ گوگل
+  else if(!P.length&&$('#list'))$('#list').innerHTML=Array(6).fill('<div class="card sk"></div>').join('');
   if(/PASTE_YOUR/.test(API||''))return fail('آدرس صندوق در فایل config.js وارد نشده است (خط api)');
   let d;
   try{
-    const r=await fetch(API?API+'?action=products':'/api/miniapp/products');if(!r.ok)throw new Error('HTTP '+r.status);
-    const t=await r.text();try{d=JSON.parse(t)}catch(e){throw new Error('پاسخ صندوق JSON نیست؛ در Deploy گزینه‌ی Who has access باید Anyone باشد')}
+    let t=null;const early=window.__cat;window.__cat=null;if(early){try{t=await early}catch(e){t=null}}
+    if(t==null){const r=await fetch(API?API+'?action=products':'/api/miniapp/products');if(!r.ok)throw new Error('HTTP '+r.status);t=await r.text()}
+    try{d=JSON.parse(t)}catch(e){throw new Error('پاسخ صندوق JSON نیست؛ در Deploy گزینه‌ی Who has access باید Anyone باشد')}
     dbg('catalog received');if(d.error)throw new Error(d.error);if(!Array.isArray(d.products))throw new Error('پاسخ صندوق فهرست محصولات ندارد');
   }catch(e){return fail(e)}
-  try{apply(d);LS.set('cat',d);dbg('catalog shown')}catch(e){fail(e)}
+  try{if(c&&P.length&&JSON.stringify(c)===JSON.stringify(d)){dbg('catalog unchanged');return}apply(d);LS.set('cat',d);dbg('catalog shown')}catch(e){fail(e)}
 }
 const FAU={pc:'عدد',pack:'بسته',ctn:'کارتن'};
 const ICO=[[/ویفر/,'🍫'],[/نوشیدنی|آبمیوه|شربت|دوغ|نوشابه/,'🧃'],[/کیک/,'🍰'],[/بیسکویت|کوکی/,'🍪'],[/شکلات/,'🍬'],[/چیپس|snack|اسنک/i,'🥨'],[/ماکارونی|پاستا/,'🍝'],[/لبنیات|شیر|پنیر/,'🧀']],ico=c=>(ICO.find(x=>x[0].test(c||''))||[0,'🛍️'])[1];
